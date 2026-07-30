@@ -1463,6 +1463,39 @@ export class AgentSession {
 	}
 
 	/**
+	 * Append a completed text-only assistant message without starting a turn.
+	 *
+	 * This is intended for extensions that receive an assistant response from
+	 * another runtime and need it to participate in the active Pi session.
+	 */
+	async appendAssistantMessage(message: {
+		content: TextContent[];
+		api: AssistantMessage["api"];
+		provider: AssistantMessage["provider"];
+		model: AssistantMessage["model"];
+		usage: AssistantMessage["usage"];
+		stopReason: AssistantMessage["stopReason"];
+		errorMessage?: AssistantMessage["errorMessage"];
+	}): Promise<AssistantMessage> {
+		const appMessage: AssistantMessage = {
+			role: "assistant",
+			content: message.content.map((block) => ({ ...block })),
+			api: message.api,
+			provider: message.provider,
+			model: message.model,
+			usage: message.usage,
+			stopReason: message.stopReason,
+			errorMessage: message.errorMessage,
+			timestamp: Date.now(),
+		};
+		this.agent.state.messages.push(appMessage);
+		this.sessionManager.appendMessage(appMessage);
+		this._emit({ type: "message_start", message: appMessage });
+		this._emit({ type: "message_end", message: appMessage });
+		return appMessage;
+	}
+
+	/**
 	 * Send a user message to the agent. Always triggers a turn.
 	 * When the agent is streaming, use deliverAs to specify how to queue the message.
 	 *
@@ -2381,6 +2414,7 @@ export class AgentSession {
 						this._emit({ type: "entry_appended", entry });
 					}
 				},
+				appendAssistantMessage: (message) => this.appendAssistantMessage(message),
 				setSessionName: (name) => {
 					this.setSessionName(name);
 				},

@@ -184,6 +184,7 @@ export function createExtensionRuntime(): ExtensionRuntime {
 		sendMessage: notInitialized,
 		sendUserMessage: notInitialized,
 		appendEntry: notInitialized,
+		appendAssistantMessage: () => Promise.reject(new Error("Extension runtime not initialized")),
 		setSessionName: notInitialized,
 		getSessionName: notInitialized,
 		setLabel: notInitialized,
@@ -316,6 +317,11 @@ function createExtensionAPI(
 		appendEntry(customType: string, data?: unknown): void {
 			runtime.assertActive();
 			runtime.appendEntry(customType, data);
+		},
+
+		appendAssistantMessage(message) {
+			runtime.assertActive();
+			return runtime.appendAssistantMessage(message);
 		},
 
 		setSessionName(name: string): void {

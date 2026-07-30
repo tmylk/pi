@@ -76,6 +76,7 @@ describe("ExtensionRunner", () => {
 		sendMessage: () => {},
 		sendUserMessage: () => {},
 		appendEntry: () => {},
+		appendAssistantMessage: async (message) => ({ role: "assistant", timestamp: 0, ...message }),
 		setSessionName: () => {},
 		getSessionName: () => undefined,
 		setLabel: () => {},

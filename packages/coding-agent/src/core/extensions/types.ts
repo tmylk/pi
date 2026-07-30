@@ -17,6 +17,7 @@ import type {
 } from "@earendil-works/pi-agent-core";
 import type {
 	Api,
+	AssistantMessage,
 	AssistantMessageEvent,
 	AssistantMessageEventStream,
 	ConstrainedSamplingConfig,
@@ -1300,6 +1301,9 @@ export interface ExtensionAPI {
 	/** Append a custom entry to the session for state persistence (not sent to LLM). */
 	appendEntry<T = unknown>(customType: string, data?: T): void;
 
+	/** Append a completed text-only assistant message without triggering a new turn. */
+	appendAssistantMessage(message: AppendAssistantMessageInput): Promise<AssistantMessage>;
+
 	// =========================================================================
 	// Session Metadata
 	// =========================================================================
@@ -1542,6 +1546,15 @@ export type SendUserMessageHandler = (
 
 export type AppendEntryHandler = <T = unknown>(customType: string, data?: T) => void;
 
+export type AppendAssistantMessageInput = Omit<
+	Pick<AssistantMessage, "content" | "api" | "provider" | "model" | "usage" | "stopReason">,
+	"content"
+> & {
+	content: TextContent[];
+} & Partial<Pick<AssistantMessage, "errorMessage">>;
+
+export type AppendAssistantMessageHandler = (message: AppendAssistantMessageInput) => Promise<AssistantMessage>;
+
 export type SetSessionNameHandler = (name: string) => void;
 
 export type GetSessionNameHandler = () => string | undefined;
@@ -1602,6 +1615,7 @@ export interface ExtensionActions {
 	sendMessage: SendMessageHandler;
 	sendUserMessage: SendUserMessageHandler;
 	appendEntry: AppendEntryHandler;
+	appendAssistantMessage: AppendAssistantMessageHandler;
 	setSessionName: SetSessionNameHandler;
 	getSessionName: GetSessionNameHandler;
 	setLabel: SetLabelHandler;
